@@ -13,6 +13,7 @@ import {
   User,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { fetchJwt } from "@/lib/auth-token";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BrandMark } from "./brand-mark";
@@ -145,6 +146,10 @@ export default function AuthCard({ initialMode = "signin" }: AuthCardProps) {
         });
         return;
       }
+
+      // Take the JWT while the Better Auth session cookie is fresh. It is
+      // kept only in memory; api.ts refreshes it automatically on a 401.
+      await fetchJwt(true);
 
       form.reset();
       setPassword("");
