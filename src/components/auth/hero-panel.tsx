@@ -6,17 +6,17 @@ const features = [
   {
     icon: Search,
     title: "Easy Train Search",
-    text: "Compare timings and fares across 8 stations in seconds.",
+    text: "Compare timings across 8 stations in seconds.",
   },
   {
     icon: ShieldCheck,
     title: "Secure Booking",
-    text: "Seat holds, fare checks and a guided, safe checkout.",
+    text: "Seat holds, live seat availability and a guided, safe checkout.",
   },
   {
     icon: Ticket,
     title: "Digital Demo Tickets",
-    text: "An instant e-ticket the moment the mock payment clears.",
+    text: "A demo ticket on the website the moment the mock payment clears.",
   },
 ];
 
@@ -96,7 +96,7 @@ export default function HeroPanel() {
           .
         </h1>
         <p className="mt-4 hidden max-w-lg text-base leading-relaxed text-white/70 sm:block sm:text-lg">
-          Search trains, compare fares and reserve your seat in minutes — a
+          Search trains, compare timings and reserve your seat in minutes — a
           smooth, end-to-end railway booking experience built for the way people
           actually travel.
         </p>

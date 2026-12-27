@@ -21,6 +21,26 @@ export function setJwt(value: string | null): void {
 }
 
 /**
+ * End the Better Auth session and drop the in-memory JWT.
+ *
+ * `authClient.signOut()` POSTs /api/auth/sign-out, which deletes the session
+ * and clears the session cookie. Returns `true` only when the server confirmed
+ * the sign-out, so the caller can tell the user when it failed. The JWT is
+ * cleared in `finally` so a failed call can never leave a usable token behind.
+ * Nothing is written to localStorage / sessionStorage.
+ */
+export async function signOut(): Promise<boolean> {
+  try {
+    const result = await authClient.signOut();
+    return !result.error;
+  } catch {
+    return false;
+  } finally {
+    token = null;
+  }
+}
+
+/**
  * Get a JWT from Better Auth.
  *
  * In better-auth 1.7.30, `jwtClient()` only registers the `jwks` action.

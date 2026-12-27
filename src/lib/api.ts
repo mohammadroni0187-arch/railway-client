@@ -56,6 +56,56 @@ export type Booking = {
   ticketId: string | null;
 };
 
+/** Mirrors the backend Mock Payment record. */
+export type Payment = {
+  id: string;
+  bookingId: string;
+  method: "mock";
+  status: "success" | "failed";
+  ticketId: string | null;
+  createdAt: string;
+};
+
+/** Mirrors the backend demo Ticket record (viewed on the website only). */
+export type Ticket = {
+  id: string;
+  bookingId: string;
+  paymentId: string;
+  trainId: string;
+  trainName: string;
+  coachId: string;
+  coachCode: string;
+  seats: { id: string; number: number }[];
+  journeyDate: string;
+  issuedAt: string;
+  notice: string;
+};
+
+/** Mirrors `toCoachSummary()` — the coach list of one train. */
+export type CoachSummary = {
+  id: string;
+  trainId: string;
+  code: string;
+  classType: "economy" | "business";
+  seats: { total: number; available: number; booked: number };
+};
+
+/** A seat as returned by GET /api/v1/coaches/:coachId/seats?date=... */
+export type CoachSeat = {
+  id: string;
+  coachId: string;
+  number: number;
+  status: "available" | "booked" | "held";
+};
+
+/** Date-aware seat map: statuses reflect real bookings + active holds. */
+export type CoachSeatsResponse = {
+  message?: string;
+  date?: string;
+  seats: CoachSeat[];
+  counts?: { available: number; held: number; booked: number };
+};
+
 /** Raised for network failures and non-2xx API responses. */
 export class ApiError extends Error {
   readonly status: number;
@@ -66,6 +116,9 @@ export class ApiError extends Error {
     this.status = status;
   }
 }
+
+/** Banner text shown on every booking screen. Mirrors the server constant. */
+export const DEMO_NOTICE = "DEMO ONLY — NOT VALID FOR TRAVEL.";
 
 /** Raised when no valid JWT is available, even after a refresh attempt. */
 export class AuthError extends ApiError {
@@ -228,4 +281,77 @@ export function fetchBooking(bookingId: string): Promise<Booking> {
     `/api/v1/bookings/${encodeURIComponent(bookingId)}`,
     { method: "GET" },
   ).then((r) => r.booking);
+}
+
+// --- Public coach/seat readers -----------------------------------------
+
+type CoachesResponse = { message?: string; coaches: CoachSummary[] };
+type TrainResponse = { message?: string; train: { id: string; name: string } };
+
+/** `GET /api/v1/trains/:trainId` — one train (id + name). */
+export function fetchTrain(trainId: string): Promise<{ id: string; name: string }> {
+  return getJson<TrainResponse>(
+    `/api/v1/trains/${encodeURIComponent(trainId)}`,
+  ).then((r) => r.train);
+}
+
+/** `GET /api/v1/trains/:trainId/coaches` — the coaches of one train. */
+export function fetchTrainCoaches(trainId: string): Promise<CoachSummary[]> {
+  return getJson<CoachesResponse>(
+    `/api/v1/trains/${encodeURIComponent(trainId)}/coaches`,
+  ).then((r) => r.coaches ?? []);
+}
+
+/**
+ * `GET /api/v1/coaches/:coachId/seats` — the seat map.
+ *
+ * Pass `date` to overlay that journey date's real bookings and active holds
+ * (expired holds count as available). Without a date the response is the
+ * untouched demo data.
+ */
+export function fetchCoachSeats(
+  coachId: string,
+  date?: string,
+): Promise<CoachSeatsResponse> {
+  const query = date ? `?date=${encodeURIComponent(date)}` : "";
+  return getJson<CoachSeatsResponse>(
+    `/api/v1/coaches/${encodeURIComponent(coachId)}/seats${query}`,
+  );
+}
+
+// --- Protected payment + ticket endpoints -------------------------------
+
+type PaymentResponse = { message?: string; payment: Payment; ticket?: Ticket | null };
+type TicketResponse = { message?: string; ticket: Ticket };
+
+/**
+ * `POST /api/v1/payments` — record a MOCK payment attempt.
+ *
+ * The server answers 201 for both outcomes, so success must be decided from
+ * `payment.status`, never from the HTTP status code.
+ */
+export function createPayment(
+  bookingId: string,
+  outcome: "success" | "failure",
+): Promise<{ payment: Payment; ticket: Ticket | null }> {
+  return authJson<PaymentResponse>("/api/v1/payments", {
+    method: "POST",
+    body: { bookingId, simulateOutcome: outcome },
+  }).then((r) => ({ payment: r.payment, ticket: r.ticket ?? null }));
+}
+
+/** `GET /api/v1/payments/:paymentId` — read your own payment attempt. */
+export function fetchPayment(paymentId: string): Promise<Payment> {
+  return authJson<PaymentResponse>(
+    `/api/v1/payments/${encodeURIComponent(paymentId)}`,
+    { method: "GET" },
+  ).then((r) => r.payment);
+}
+
+/** `GET /api/v1/tickets/:ticketId` — view your demo ticket on the website. */
+export function fetchTicket(ticketId: string): Promise<Ticket> {
+  return authJson<TicketResponse>(
+    `/api/v1/tickets/${encodeURIComponent(ticketId)}`,
+    { method: "GET" },
+  ).then((r) => r.ticket);
 }

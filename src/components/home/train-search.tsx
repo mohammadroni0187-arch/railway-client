@@ -21,6 +21,7 @@ import {
   type Station,
   type TrainResult,
 } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
@@ -75,6 +76,10 @@ export default function TrainSearch() {
   const [hasSearched, setHasSearched] = useState(false);
   const [results, setResults] = useState<TrainResult[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Session is only used to decide where "Book" points: signed-out visitors
+  // go to sign-in with a return URL, everyone else straight to the seat map.
+  const { data: authSession, isPending: sessionPending } = authClient.useSession();
 
   // Load the station list and seed the search defaults once on mount.
   useEffect(() => {
@@ -345,38 +350,48 @@ export default function TrainSearch() {
               </p>
             ) : (
               <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                {results.map((train) => (
-                  <li
-                    key={train.id}
-                    className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition-all duration-200 hover:border-accent/40 hover:bg-white hover:shadow-soft motion-reduce:transition-none"
-                  >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-white">
-                      <TrainFront className="size-5" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-navy-950">
-                        {train.name}
-                      </p>
-                      <p className="mt-1 flex items-center gap-2 text-xs font-medium">
-                        <span className="font-bold text-navy-700">
-                          {train.departure ?? "—"}
-                        </span>
-                        <span className="h-px w-5 bg-slate-300" aria-hidden="true" />
-                        <span className="font-bold text-accent-600">
-                          {train.arrival ?? "—"}
-                        </span>
-                        <span className="text-slate-400">arrival</span>
-                      </p>
-                    </div>
-                    <Link
-                      href="/signIn"
-                      className="flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold text-navy-700 outline-none transition-colors duration-200 hover:bg-navy-900 hover:text-white focus-visible:ring-2 focus-visible:ring-accent/60 motion-reduce:transition-none"
+                {results.map((train) => {
+                  // Signed-out visitors are sent to sign-in with a return
+                  // URL; everyone else goes straight to the seat map.
+                  const returnTo = `/book?trainId=${train.id}&date=${date}&from=${from}&to=${to}`;
+                  const signedOut = !sessionPending && !authSession;
+                  const bookHref = signedOut
+                    ? `/signIn?returnTo=${encodeURIComponent(returnTo)}`
+                    : returnTo;
+
+                  return (
+                    <li
+                      key={train.id}
+                      className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition-all duration-200 hover:border-accent/40 hover:bg-white hover:shadow-soft motion-reduce:transition-none"
                     >
-                      Book
-                      <ArrowRight className="size-3.5" aria-hidden="true" />
-                    </Link>
-                  </li>
-                ))}
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-white">
+                        <TrainFront className="size-5" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-bold text-navy-950">
+                          {train.name}
+                        </p>
+                        <p className="mt-1 flex items-center gap-2 text-xs font-medium">
+                          <span className="font-bold text-navy-700">
+                            {train.departure ?? "—"}
+                          </span>
+                          <span className="h-px w-5 bg-slate-300" aria-hidden="true" />
+                          <span className="font-bold text-accent-600">
+                            {train.arrival ?? "—"}
+                          </span>
+                          <span className="text-slate-400">arrival</span>
+                        </p>
+                      </div>
+                      <Link
+                        href={bookHref}
+                        className="flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold text-navy-700 outline-none transition-colors duration-200 hover:bg-navy-900 hover:text-white focus-visible:ring-2 focus-visible:ring-accent/60 motion-reduce:transition-none"
+                      >
+                        Book
+                        <ArrowRight className="size-3.5" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
@@ -384,7 +399,7 @@ export default function TrainSearch() {
 
         {/* --- disclaimer ------------------------------------------------ */}
         <p className="mt-5 text-center text-[11px] leading-relaxed text-slate-400 sm:text-left">
-          Simulated demonstration data — schedules, fares and tickets are not
+          Simulated demonstration data — schedules and tickets are not
           valid for travel.
         </p>
       </div>

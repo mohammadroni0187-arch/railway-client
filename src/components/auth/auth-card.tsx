@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   CircleAlert,
@@ -27,6 +28,23 @@ type Errors = Partial<Record<FieldName, string>>;
 const MIN_PASSWORD_LENGTH = 8; // Better Auth's default minimum
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/**
+ * Read the `returnTo` query parameter from inside an event handler.
+ *
+ * `window.location` is used instead of `useSearchParams()` on purpose: the
+ * Next 16 docs recommend it when the URL is only needed in a handler, and it
+ * keeps these pages prerenderable without a Suspense boundary. The value must
+ * be a same-site path (starts with "/" but not "//"), so it can never bounce
+ * the user to another origin.
+ */
+function readReturnTo(): string | null {
+  const raw = new URLSearchParams(window.location.search).get("returnTo");
+  if (!raw) return null;
+  const value = raw.trim();
+  if (!value.startsWith("/") || value.startsWith("//")) return null;
+  return value;
+}
+
 const copy = {
   signin: {
     title: "Welcome Back",
@@ -51,6 +69,7 @@ type AuthCardProps = {
 };
 
 export default function AuthCard({ initialMode = "signin" }: AuthCardProps) {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<Message>(null);
@@ -65,6 +84,16 @@ export default function AuthCard({ initialMode = "signin" }: AuthCardProps) {
 
   function switchMode(next: Mode) {
     if (loading || next === mode) return;
+
+    // Keep the URL honest (the visible form matches the path) and carry the
+    // return URL across the sign-in <-> sign-up link, re-validated the same
+    // way as after a successful submit.
+    const base = next === "signin" ? "/signIn" : "/signUp";
+    const returnTo = readReturnTo();
+    router.replace(
+      returnTo ? `${base}?returnTo=${encodeURIComponent(returnTo)}` : base,
+    );
+
     setMode(next);
     setMessage(null);
     setErrors({});
@@ -160,6 +189,11 @@ export default function AuthCard({ initialMode = "signin" }: AuthCardProps) {
           ? "Account created successfully — you are signed in."
           : "Signed in successfully. All aboard!",
       });
+
+      // Honour a return URL (for example /book?...) captured when an
+      // unauthenticated visitor clicked "Book".
+      const returnTo = readReturnTo();
+      if (returnTo) router.replace(returnTo);
     } catch {
       setMessage({
         kind: "error",

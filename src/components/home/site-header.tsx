@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/auth/brand-mark";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import AccountActions from "@/components/auth/account-actions";
 
 const navLinks = [
   { href: "#search", label: "Search trains" },
@@ -45,24 +44,7 @@ export default function SiteHeader() {
 
         {/* account actions */}
         <div className="flex items-center gap-2">
-          <Link
-            href="/signIn"
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "text-white/80 hover:bg-white/10 hover:text-white",
-            )}
-          >
-            Sign In
-          </Link>
-          <Link
-            href="/signUp"
-            className={cn(
-              buttonVariants({ variant: "accent", size: "sm" }),
-              "shadow-accent-glow",
-            )}
-          >
-            Sign Up
-          </Link>
+          <AccountActions />
         </div>
       </div>
     </header>

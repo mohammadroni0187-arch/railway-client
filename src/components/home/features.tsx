@@ -17,13 +17,13 @@ const features = [
   {
     icon: ShieldCheck,
     title: "Secure Booking",
-    text: "Fare checks, seat holds and a guided checkout keep every step of the booking consistent.",
+    text: "Seat holds, live availability checks and a guided checkout keep every step of the booking consistent.",
     accent: "navy",
   },
   {
     icon: Ticket,
     title: "Digital Demo Tickets",
-    text: "An instant e-ticket appears the moment the mock payment clears — ready to download.",
+    text: "Your demo ticket appears on the website the moment the mock payment clears.",
     accent: "accent",
   },
 ] as const;

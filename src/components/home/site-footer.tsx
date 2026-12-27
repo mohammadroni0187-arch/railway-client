@@ -95,7 +95,7 @@ export default function SiteFooter() {
               Important
             </h2>
             <p className="mt-3 text-xs leading-relaxed text-white/55">
-              All trains, schedules, fares and tickets on this site are
+              All trains, schedules and tickets on this site are
               simulated demonstrations. Nothing here is valid for travel, and no
               real payments are processed.
             </p>

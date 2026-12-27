@@ -17,13 +17,13 @@ const steps = [
     n: "03",
     icon: CreditCard,
     title: "Confirm the booking",
-    text: "Review the fare and complete the simulated checkout in a couple of clicks.",
+    text: "Review your seats and complete the simulated checkout in a couple of clicks.",
   },
   {
     n: "04",
     icon: Ticket,
     title: "Get your demo ticket",
-    text: "An e-ticket is generated straight away so you can see the full flow end to end.",
+    text: "Your demo ticket is shown on the website straight away so you can see the full flow end to end.",
   },
 ] as const;
 
