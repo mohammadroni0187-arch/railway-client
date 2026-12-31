@@ -11,6 +11,8 @@ const buttonVariants = cva(
           "bg-navy-900 text-white shadow-md shadow-navy-900/20 hover:bg-navy-800 hover:shadow-lg hover:shadow-navy-900/25",
         accent:
           "bg-accent text-white shadow-md shadow-accent/25 hover:brightness-95",
+        teal:
+          "bg-teal-600 text-white shadow-md shadow-teal-600/25 hover:bg-teal-700 hover:shadow-lg hover:shadow-teal-700/25",
         outline:
           "border border-slate-200 bg-white text-navy-900 hover:border-navy-700/40 hover:bg-navy-100/50",
         ghost: "text-slate-500 hover:bg-slate-100 hover:text-navy-900",

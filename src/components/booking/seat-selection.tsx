@@ -304,7 +304,7 @@ function SeatFlow({ trainId, date, from, to }: SeatFlowProps) {
     try {
       const booking = await createBooking(hold.id);
       clearHold();
-      router.push(`/checkout?bookingId=${encodeURIComponent(booking.id)}`);
+      router.push(`/bookings/${encodeURIComponent(booking.id)}`);
     } catch (err: unknown) {
       if (err instanceof AuthError) {
         router.replace(returnHere());
@@ -551,7 +551,7 @@ function SeatFlow({ trainId, date, from, to }: SeatFlowProps) {
                   ) : (
                     <>
                       <Ticket aria-hidden="true" />
-                      Continue to payment
+                      Review booking
                       <ArrowRight aria-hidden="true" />
                     </>
                   )}

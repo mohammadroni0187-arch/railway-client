@@ -26,6 +26,20 @@ export type TrainResult = {
   arrival: string | null;
 };
 
+/** A scheduled stop as returned by GET /api/v1/trains/:trainId/schedule. */
+export type TrainStop = {
+  stationId: string;
+  arrival: string | null;
+  departure: string | null;
+};
+
+/** A train's public schedule (id, name and ordered stops). */
+export type TrainSchedule = {
+  id: string;
+  name: string;
+  stops: TrainStop[];
+};
+
 /** Mirrors the backend SeatHold + the extra fields added by holdView(). */
 export type SeatHold = {
   id: string;
@@ -50,8 +64,10 @@ export type Booking = {
   coachId: string;
   seatIds: string[];
   journeyDate: string;
-  status: "confirmed";
+  status: "confirmed" | "expired";
   createdAt: string;
+  /** ISO expiry for unpaid bookings; null for paid bookings that never expire. */
+  expiresAt: string | null;
   paymentStatus: "unpaid" | "paid";
   ticketId: string | null;
 };
@@ -287,12 +303,25 @@ export function fetchBooking(bookingId: string): Promise<Booking> {
 
 type CoachesResponse = { message?: string; coaches: CoachSummary[] };
 type TrainResponse = { message?: string; train: { id: string; name: string } };
+type ScheduleResponse = {
+  message?: string;
+  trainId: string;
+  name: string;
+  stops: TrainStop[];
+};
 
 /** `GET /api/v1/trains/:trainId` — one train (id + name). */
 export function fetchTrain(trainId: string): Promise<{ id: string; name: string }> {
   return getJson<TrainResponse>(
     `/api/v1/trains/${encodeURIComponent(trainId)}`,
   ).then((r) => r.train);
+}
+
+/** `GET /api/v1/trains/:trainId/schedule` — ordered stops for a train. */
+export function fetchTrainSchedule(trainId: string): Promise<TrainSchedule> {
+  return getJson<ScheduleResponse>(
+    `/api/v1/trains/${encodeURIComponent(trainId)}/schedule`,
+  ).then((r) => ({ id: r.trainId, name: r.name, stops: r.stops ?? [] }));
 }
 
 /** `GET /api/v1/trains/:trainId/coaches` — the coaches of one train. */

@@ -9,6 +9,11 @@ import { signOut } from "@/lib/auth-token";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+type AccountActionsProps = {
+  /** Visual style for the signed-out Sign Up button. Defaults to landing accent. */
+  signUpVariant?: "accent" | "teal";
+};
+
 /**
  * Session-aware account block used by the site header and the booking header.
  *
@@ -17,7 +22,9 @@ import { cn } from "@/lib/utils";
  * placeholders: a signed-in visitor never sees a "Sign In" flash and the
  * header does not jump when the session arrives.
  */
-export default function AccountActions() {
+export default function AccountActions({
+  signUpVariant = "accent",
+}: AccountActionsProps = {}) {
   const router = useRouter();
   const { data, isPending } = authClient.useSession();
   const [signingOut, setSigningOut] = useState(false);
@@ -44,7 +51,12 @@ export default function AccountActions() {
     return (
       <div className="flex items-center gap-2" aria-hidden="true">
         <span className="h-9 w-16 animate-pulse rounded-xl bg-white/10" />
-        <span className="h-9 w-20 animate-pulse rounded-xl bg-accent/30" />
+        <span
+          className={cn(
+            "h-9 w-20 animate-pulse rounded-xl",
+            signUpVariant === "teal" ? "bg-teal-400/30" : "bg-accent/30",
+          )}
+        />
       </div>
     );
   }
@@ -96,8 +108,8 @@ export default function AccountActions() {
           <Link
             href="/signUp"
             className={cn(
-              buttonVariants({ variant: "accent", size: "sm" }),
-              "shadow-accent-glow",
+              buttonVariants({ variant: signUpVariant, size: "sm" }),
+              signUpVariant === "teal" ? "shadow-teal-700/25" : "shadow-accent-glow",
             )}
           >
             Sign Up
